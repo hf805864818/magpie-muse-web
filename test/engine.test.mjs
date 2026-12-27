@@ -1025,7 +1025,11 @@ describe("engine against a fake muse.ai in a real browser", { skip: executable ?
     assert.match(state.handle, /^muse-/)
     assert.match(state.label, /登录$/)
     assert.equal(store.count(), before + 1)
-    assert.match(await (await fetch(start.url)).text(), /登录完成/)
+    const loginPageText = await (await fetch(start.url)).text()
+    assert.match(loginPageText, /登录完成/)
+    assert.match(loginPageText, /Muse API Key/)
+    assert.match(loginPageText, new RegExp(state.handle))
+    assert.match(loginPageText, /copy-muse-api-key/)
 
     // the same muse.ai account again: the same handle and name, no new account
     const again = await (await call("/v1/login", { account: null, method: "POST" })).json()

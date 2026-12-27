@@ -85,23 +85,80 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 function loginPage(state) {
   const done = state?.status === "done"
   const failed = state?.status === "failed" || !state
+  const handle = done && state?.handle ? String(state.handle) : ""
+  const accountLabel = done && state?.label ? String(state.label) : ""
   const title = done ? "登录完成" : failed ? "登录没有完成" : "请到另一个浏览器窗口登录 muse.ai"
   const note = done
     ? "可以关掉这个页面，回到 Magpie。"
     : failed
       ? esc(state?.error || "找不到这次登录，请回到 Magpie 重新发起。")
       : `这个页面只显示进度，这里不能登录。请在引擎另外打开的 Chrome、Edge、Chromium 或 Brave 窗口里完成登录。${esc(state.step || "")}${state.note ? `（上一次出错：${esc(state.note)}）` : ""}。登录成功后那个窗口会自动关闭，这个页面也会更新。`
+  const apiKeyBlock = handle
+    ? `<section class="api-key-card" aria-label="Muse API Key">
+<div class="api-key-title">Muse API Key（引擎账号 ID）</div>
+<div class="api-key-row"><code id="muse-api-key">${esc(handle)}</code><button type="button" id="copy-muse-api-key">复制 API Key</button></div>
+${accountLabel ? `<p class="api-key-account">账号：${esc(accountLabel)}</p>` : ""}
+<p class="api-key-hint">在 Magpie 里选择“Muse API Key（粘贴引擎账号 ID）”，粘贴上面的 API Key 即可复用这个账号。</p>
+<span id="copy-muse-api-key-status" role="status" aria-live="polite"></span>
+</section>`
+    : ""
+  const copyScript = handle
+    ? `<script>
+(() => {
+  const button = document.getElementById("copy-muse-api-key")
+  const key = document.getElementById("muse-api-key")
+  const status = document.getElementById("copy-muse-api-key-status")
+  if (!button || !key) return
+  const setStatus = (text) => { if (status) status.textContent = text }
+  button.addEventListener("click", async () => {
+    const value = key.textContent || ""
+    let copied = false
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(value)
+        copied = true
+      }
+    } catch {}
+    if (!copied) {
+      try {
+        const area = document.createElement("textarea")
+        area.value = value
+        area.setAttribute("readonly", "")
+        area.style.position = "fixed"
+        area.style.opacity = "0"
+        document.body.appendChild(area)
+        area.select()
+        copied = document.execCommand("copy")
+        document.body.removeChild(area)
+      } catch {}
+    }
+    setStatus(copied ? "已复制 Muse API Key" : "复制失败，请手动选中上方 API Key 后复制")
+    button.textContent = copied ? "已复制" : "复制 API Key"
+    if (copied) setTimeout(() => { button.textContent = "复制 API Key" }, 1800)
+  })
+})()
+</script>`
+    : ""
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>muse-web 登录</title>
 ${done || failed ? "" : '<meta http-equiv="refresh" content="2">'}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:Canvas;color:CanvasText}
-main{max-width:30rem;padding:2rem}
+main{max-width:34rem;padding:2rem;width:100%;box-sizing:border-box}
 h1{font-size:1.25rem;margin:0 0 .5rem;font-weight:600}
 p{margin:0;opacity:.75}
 .dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.5rem;vertical-align:middle;background:${done ? "#2f9e44" : failed ? "#e03131" : "#f59f00"}}
-</style></head><body><main><h1><span class="dot"></span>${title}</h1><p>${note}</p></main></body></html>`
+.api-key-card{margin-top:1.25rem;padding:1rem 1.1rem;border:1px solid color-mix(in srgb,CanvasText 16%,transparent);border-radius:12px;background:color-mix(in srgb,CanvasText 4%,Canvas)}
+.api-key-title{font-weight:600;margin-bottom:.55rem}
+.api-key-row{display:flex;gap:.5rem;align-items:stretch;flex-wrap:wrap}
+.api-key-row code{flex:1 1 14rem;min-width:0;padding:.55rem .7rem;border-radius:8px;background:color-mix(in srgb,CanvasText 8%,Canvas);font:600 .95rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;user-select:all}
+.api-key-row button{border:0;border-radius:8px;padding:.55rem .85rem;font:inherit;font-size:.9rem;font-weight:600;background:#2563eb;color:#fff;cursor:pointer}
+.api-key-row button:hover{filter:brightness(1.08)}
+.api-key-account{margin-top:.55rem;font-size:.88rem;opacity:.8;word-break:break-word}
+.api-key-hint{margin-top:.55rem;font-size:.82rem;opacity:.72}
+#copy-muse-api-key-status{display:block;min-height:1.2em;margin-top:.35rem;font-size:.82rem;color:#2f9e44}
+</style></head><body><main><h1><span class="dot"></span>${title}</h1><p>${note}</p>${apiKeyBlock}</main>${copyScript}</body></html>`
 }
 
 const ALLOWED_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "::1"])

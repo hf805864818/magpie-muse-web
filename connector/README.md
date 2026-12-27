@@ -73,7 +73,7 @@ magpie plugin login muse-web
 
 1. **在已运行的引擎里登录 muse.ai**：connector 调用引擎的 `POST /v1/login`，引擎打开一个浏览器窗口；
    你在窗口里登录，引擎验证账号能回答后把账号 ID 返回给 Magpie。connector 自己不打开浏览器、不读 cookie。
-2. **引擎账号 ID**：引擎里已经有账号时，先列出来：
+2. **Muse API Key（粘贴引擎账号 ID）**：引擎里已经有账号时，先列出来（浏览器登录成功页也会显示可复制的 API Key）：
 
    ```sh
    curl -s -H "Authorization: Bearer $MUSE_WEB_ENGINE_KEY" \

@@ -218,7 +218,7 @@ export const MuseWebConnectorPlugin = async (input, options) => {
       ],
       methods: [
         { type: "oauth", label: "在已运行的引擎里登录 muse.ai", authorize: engineLogin },
-        { type: "api", label: "引擎账号 ID（GET /v1/accounts 里的 id）", placeholder: "muse-xxxxxxxxxxxx" },
+        { type: "api", label: "Muse API Key（粘贴引擎账号 ID）", placeholder: "muse-xxxxxxxxxxxx" },
       ],
       async refresh(auth) {
         const handle = handleOf(auth)

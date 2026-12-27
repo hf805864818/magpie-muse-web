@@ -330,7 +330,12 @@ export const MuseWebPlugin = async (input, options) => {
           ...(browsers.length ? { prompts: [{ type: "select", key: "browser", message: "用哪个浏览器登录 muse.ai？（只列本机已装的 Chromium 系）", options: browsers }] } : {}),
           authorize: browserLogin,
         },
-        { type: "api", label: "引擎账号 ID（高级：配合自己运行的引擎）", placeholder: "muse-xxxxxxxxxxxx" },
+        {
+          type: "api",
+          label: "Muse API Key（粘贴引擎账号 ID）",
+          instructions: "浏览器登录完成后，进度页会显示 Muse API Key（引擎账号 ID，muse-…）并提供「复制 API Key」按钮；复制后粘贴到这里即可。",
+          placeholder: "muse-xxxxxxxxxxxx",
+        },
       ],
       async refresh(auth) {
         const handle = handleOf(auth)

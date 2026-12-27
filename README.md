@@ -110,12 +110,13 @@ Connector 不启动浏览器、不读 cookie、不 spawn 进程，只经本机�
 
 ## 登录
 
-- **muse.ai（浏览器登录）**：会开两个窗口。系统默认浏览器里打开的是本机进度页（`http://127.0.0.1:<端口>/login/…`），只显示进度、每 2 秒刷新，那里不能登录。真正的登录在引擎另外打开的 Chrome、Edge、Chromium 或 Brave 窗口里（装了多个时，登录前会先让你选一个），打开的是 muse.ai。请在那个窗口里照常登录，什么都不用复制。
+- **muse.ai（浏览器登录）**：会开两个窗口。系统默认浏览器里打开的是本机进度页（`http://127.0.0.1:<端口>/login/…`），进度页每 2 秒刷新，那里不能登录。真正的登录在引擎另外打开的 Chrome、Edge、Chromium 或 Brave 窗口里（装了多个时，登录前会先让你选一个），打开的是 muse.ai。请在那个窗口里照常登录，什么都不用复制。
   登录后引擎向 muse.ai 确认会话，关掉登录窗口，再发一条很短的测试消息：
   账号真的能回答，才算登录成功。账号额度已用完的也算成功，只是暂时用不了。
   账号默认以登录时间命名，例如「muse.ai 2026-10-13 14:03 登录」。
+  进度页随后会显示本次账号的 **Muse API Key（引擎账号 ID，`muse-…`）**，并带一个「复制 API Key」按钮；需要把账号配置到其他 Magpie / 引擎时直接复制它。
   15 分钟内没登录完，这次登录作废，并说明卡在哪一步。
-- **引擎账号 ID（高级）**：自己另外运行引擎（`MUSE_WEB_ENGINE`）时，填引擎给出的账号 ID。
+- **Muse API Key（粘贴引擎账号 ID）**：把浏览器登录成功页复制下来的 `muse-…` API Key（或自己运行引擎时 `GET /v1/accounts` 返回的 `id`）粘贴到 API Key 输入框即可。
 
 测试消息会在 muse.ai 的对话记录里留下一条“连通测试”。
 
@@ -320,5 +321,7 @@ Errors carry `error.code` and 429/503 responses carry `Retry-After`. Install wit
 `magpie plugin add magpie-muse-web` (or `github:JohnWangggg/magpie-muse-web`), then `magpie plugin login muse-web`.
 Sign-in opens two windows: the system browser shows a local progress page, and a separate
 Chrome, Edge, Chromium or Brave window is where you actually sign in. Firefox cannot be that window.
+When sign-in finishes, the progress page shows this account's Muse API Key (engine account ID, `muse-…`)
+with a one-click copy button; paste it into the Magpie "Muse API Key" field to reuse the account.
 Needs one of those browsers. Text only. MIT licensed. For the Meta Muse Code API instead of the
 web account, see `magpie-muse-auth` (provider `muse`).
